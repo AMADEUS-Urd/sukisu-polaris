@@ -42,9 +42,9 @@ static void auto_dump_cb(struct kmsg_dumper *d, enum kmsg_dump_reason reason)
 static int auto_dump_thread(void *data)
 {
 	ssleep(120);			/* 等 /sdcard 挂载、系统起来 */
-	kmsg_dump(KMSG_DUMP_MAX);
+	kmsg_dump(KMSG_DUMP_OOPS);
 	ssleep(180);			/* 再抓一次，覆盖为更完整内容 */
-	kmsg_dump(KMSG_DUMP_MAX);
+	kmsg_dump(KMSG_DUMP_OOPS);
 	return 0;
 }
 
@@ -54,7 +54,7 @@ static int __init auto_dump_init(void)
 	if (!dump_buf)
 		return -ENOMEM;
 	kdumper.dump = auto_dump_cb;
-	kdumper.max_reason = KMSG_DUMP_MAX;
+	kdumper.max_reason = KMSG_DUMP_OOPS;
 	if (kmsg_dump_register(&kdumper))
 		return -EBUSY;
 	kthread_run(auto_dump_thread, NULL, "ksu-autodump");
