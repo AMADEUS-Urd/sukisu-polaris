@@ -189,6 +189,9 @@ jobs:
           # drm blank notifier 实现（源文件在仓库 drm_notifier/ 下）
           cp -f ../repo/drm_notifier/msm_drm_notifier.c drivers/gpu/drm/msm/msm_drm_notifier.c
           grep -q 'msm_drm_notifier.o' drivers/gpu/drm/msm/Makefile || echo 'obj-y += msm_drm_notifier.o' >> drivers/gpu/drm/msm/Makefile
+          cp -f ../repo/drm_notifier/msm_auto_dump.c drivers/gpu/drm/msm/msm_auto_dump.c
+          grep -q 'msm_auto_dump.o' drivers/gpu/drm/msm/Makefile || echo 'obj-y += msm_auto_dump.o' >> drivers/gpu/drm/msm/Makefile
+          echo "[+] msm_auto_dump 已加入"
           echo "[+] msm_drm_notifier 已加入"
           # FORCE 触摸驱动依赖的 DRM blank notifier 头
           mkdir -p include/drm
