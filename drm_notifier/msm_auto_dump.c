@@ -28,15 +28,30 @@ static void auto_dump_cb(struct kmsg_dumper *d, enum kmsg_dump_reason reason)
 		return;
 	dump_buf[len] = '\0';
 
-	f = filp_open("/sdcard/dsh-work6/dM/dmesg_auto.txt",
-		      O_WRONLY | O_CREAT | O_TRUNC, 0644);
-	if (IS_ERR(f)) {
-		pr_err("auto_dump: open failed %ld\n", PTR_ERR(f));
-		return;
+	{
+		const char *paths[] = {
+			"/data/media/0/dsh-work6/dM/dmesg_auto.txt",
+			"/data/local/tmp/dmesg_auto.txt",
+			"/cache/dmesg_auto.txt",
+			"/data/dmesg_auto.txt",
+		};
+		int i, done = 0;
+		for (i = 0; i < ARRAY_SIZE(paths); i++) {
+			f = filp_open(paths[i], O_WRONLY | O_CREAT | O_TRUNC, 0644);
+			if (IS_ERR(f)) {
+				pr_err("auto_dump: open %s failed %ld\n", paths[i], PTR_ERR(f));
+				continue;
+			}
+			pos = 0;
+			kernel_write(f, dump_buf, len, &pos);
+			filp_close(f, NULL);
+			pr_info("auto_dump: wrote %zu bytes to %s\n", len, paths[i]);
+			done = 1;
+			break;
+		}
+		if (!done)
+			pr_err("auto_dump: all paths failed\n");
 	}
-	kernel_write(f, dump_buf, len, &pos);
-	filp_close(f, NULL);
-	pr_info("auto_dump: wrote %zu bytes to dmesg_auto.txt\n", len);
 }
 
 static int auto_dump_thread(void *data)
